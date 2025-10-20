@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Natija</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center py-8">
+    <div class="bg-white shadow-lg p-8 rounded w-2/3 mx-auto">
+        <h1 class="text-2xl font-bold text-green-600 mb-6 text-center">Имтиҳон тамом шуд!</h1>
+        
+        <!-- ASOSIY STATISTIKA VA GRAFIKA -->
+        <div class="flex flex-col md:flex-row gap-8 items-center md:items-start mb-8">
+            <!-- Графика қисми (чапда) -->
+            <div class="flex-shrink-0">
+                <div class="relative w-48 h-48">
+                    <!-- SVG доира графика - динамик ҳисобланади -->
+                    <svg class="w-full h-full" viewBox="0 0 100 100">
+                        <!-- Фон доираси -->
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="#e5e7eb" stroke-width="8"/>
+                        <!-- Прогресс доираси - динамик ранг ва қиймат -->
+                        <circle cx="50" cy="50" r="45" fill="none" 
+                                stroke="{% if percentage >= 60 %}#10b981{% elif percentage >= 40 %}#f59e0b{% else %}#ef4444{% endif %}" 
+                                stroke-width="8" 
+                                stroke-dasharray="283" 
+                                stroke-dashoffset="{{ percentage|floatformat:0|add:'0'|stringformat:'s' }}"
+                                stroke-linecap="round" transform="rotate(-90 50 50)"/>
+                        <!-- Марказий матн -->
+                        <text x="50" y="50" text-anchor="middle" dy="7" font-size="20" font-weight="bold" 
+                              fill="{% if percentage >= 60 %}#10b981{% elif percentage >= 40 %}#f59e0b{% else %}#ef4444{% endif %}">
+                            {{ percentage|floatformat:1 }}%
+                        </text>
+                    </svg>
+                    
+                    <!-- Қўшимча иконка - динамик матн -->
+                    <div class="absolute bottom-2 left-1/2 transform -translate-x-1/2 
+                                {% if percentage >= 60 %}bg-green-100 text-green-600
+                                {% elif percentage >= 40 %}bg-yellow-100 text-yellow-600
+                                {% else %}bg-red-100 text-red-600{% endif %} 
+                                px-3 py-1 rounded-full text-sm font-semibold">
+                        {% if percentage >= 60 %}
+                        Яхши натиҷа!
+                        {% elif percentage >= 40 %}
+                        Ўртача натиҷа
+                        {% else %}
+                        Зарур такрорлаш
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Маълумотлар қисми (ўнгда) -->
+            <div class="flex-1 space-y-4 text-left">
+                <p><strong>Донишҷӯ:</strong> {{ student.fullname }}</p>
+                <p><strong>Гурӯҳ:</strong> {{ student.id_guruh.name }}</p>
+                <p><strong>Фан:</strong> {{ exam.id_fan.nom }}</p>
+                <p><strong>Адади саволҳо:</strong> {{ total_questions }}</p>
+                <p><strong>Ҷавобҳои дуруст:</strong> {{ correct_answers }}</p>
+                <p><strong>Бали нихоӣ:</strong> {{ total_score }}/{{ max_possible_score }}</p>
+                <p><strong>Фоиз:</strong> 
+                    <span class="{% if percentage >= 60 %}text-green-600
+                                {% elif percentage >= 40 %}text-yellow-600
+                                {% else %}text-red-600{% endif %} font-bold">
+                        {{ percentage|floatformat:1 }}%
+                    </span>
+                </p>
+            </div>
+        </div>
+
+        <!-- CONTEXT TEKSHIRISH
+        <div class="bg-red-100 border-l-4 border-red-500 p-4 mb-6">
+            <h3 class="font-bold text-red-800">CONTEXT TEKSHIRISH:</h3>
+            <div class="mt-2 text-sm">
+                <p><strong>Barcha context variablelari:</strong></p>
+                <ul class="list-disc ml-6">
+                    <li>student: {% if student %}✅ MAVJUD{% else %}❌ YO'Q{% endif %}</li>
+                    <li>exam: {% if exam %}✅ MAVJUD{% else %}❌ YO'Q{% endif %}</li>
+                    <li>total_questions: {% if total_questions %}✅ MAVJUD{% else %}❌ YO'Q{% endif %}</li>
+                    <li>correct_answers: {% if correct_answers %}✅ MAVJUD{% else %}❌ YO'Q{% endif %}</li>
+                    <li>total_score: {% if total_score %}✅ MAVJUD{% else %}❌ YO'Q{% endif %}</li>
+                    <li>max_possible_score: {% if max_possible_score %}✅ MAVJUD{% else %}❌ YO'Q{% endif %}</li>
+                    <li>percentage: {% if percentage %}✅ MAVJUD{% else %}❌ YO'Q{% endif %}</li>
+                    <li><strong>ai_recommendations: {% if ai_recommendations %}✅ MAVJUD{% else %}❌ YO'Q{% endif %}</strong></li>
+                    <li><strong>has_ai_suggestions: {% if has_ai_suggestions %}✅ MAVJUD{% else %}❌ YO'Q{% endif %}</strong></li>
+                </ul>
+            </div>
+        </div> -->
+
+        <!-- AI TAVSIYALAR -->
+        {% if has_ai_suggestions %}
+        <div class="ai-recommendations mt-8 p-6 bg-green-50 rounded-lg border border-green-200">
+            <h3 class="text-xl font-bold text-green-800 mb-4">✅ AI TAVSIYALAR ISHLAYAPTI!</h3>
+            <p class="text-gray-600 mb-4">Quyidagi mavzularni qayta ko'rib chiqishingiz tavsiya etiladi:</p>
+            
+            {% for rec in ai_recommendations %}
+            <div class="bg-white p-4 mb-4 rounded border-l-4 border-green-500 shadow">
+                <div class="flex justify-between items-center mb-2">
+                    <h4 class="text-lg font-semibold text-gray-800">{{ rec.mavzu_nomi }}</h4>
+                    <span class="{% if rec.confidence == 'HIGH' %}bg-red-500{% else %}bg-orange-500{% endif %} 
+                              text-white px-3 py-1 rounded-full text-sm">
+                        {{ rec.weakness_score }}% Confidence
+                    </span>
+                </div>
+                
+                {% if rec.resources %}
+                <div class="mt-3">
+                    <strong class="text-gray-700">📚 Resurslar:</strong>
+                    <ul class="mt-1 ml-4">
+                    {% for resource in rec.resources %}
+                        <li class="mb-1">
+                            <a href="{{ resource }}" target="_blank" class="text-blue-600 hover:underline">
+                                {{ resource }}
+                            </a>
+                        </li>
+                    {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="mt-8 p-6 bg-red-50 rounded-lg border border-red-200">
+            <h3 class="text-xl font-bold text-red-800 mb-4">❌ AI TAVSIYALAR ISHLAMAYAPTI</h3>
+            <p class="text-gray-600">Contextda AI variablelari mavjud emas!</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
+{% endblock %}

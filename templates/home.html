@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imtihon qoidalari</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-white to-blue-100 min-h-screen flex items-center justify-center">
+    <div class="max-w-lg w-full bg-white shadow-2xl rounded-3xl p-8 text-center border border-blue-100">
+        <h1 class="text-3xl font-bold text-blue-700 mb-4">🧭 Қоидаҳои имтихон</h1>
+        <ul class="text-gray-700 text-left space-y-3 mb-8">
+            <li class="flex items-start">
+                <span class="text-blue-600 font-bold mr-2">•</span>
+                <span>Аз телефон ва дигар шпаргалка истифода набаред.</span>
+            </li>
+            <li class="flex items-start">
+                <span class="text-blue-600 font-bold mr-2">•</span>
+                <span>Бо якдигар сӯҳбат накунед.</span>
+            </li>
+            <li class="flex items-start">
+                <span class="text-blue-600 font-bold mr-2">•</span>
+                <span>Беиҷозати нозир аз ҷоятон нахизед!</span>
+            </li>
+            <li class="flex items-start">
+                <span class="text-blue-600 font-bold mr-2">•</span>
+                <span>Муваффаққият ✨</span>
+            </li>
+        </ul>
+
+        <form action="{% url 'login' %}">
+            <button class="w-full bg-blue-600 hover:bg-blue-700 transition-all text-white font-semibold py-3 rounded-2xl shadow-md hover:shadow-xl">
+                Шинос шудам ✅
+            </button>
+        </form>
+
+        <!--<p class="text-sm text-gray-400 mt-6">
+            &copy; 2025 Smart Test Platform. Barcha huquqlar himoyalangan.
+        </p>-->
+    </div>
+</body>
+</html>

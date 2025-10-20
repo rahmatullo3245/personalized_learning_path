@@ -1,0 +1,352 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Imtihon - {{ exam.id_exam }}{% endblock %}
+
+{% block content %}
+<div class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen p-6">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header Section -->
+        <div class="bg-white rounded-2xl shadow-xl p-6 mb-6">
+            <div class="flex justify-between items-center">
+                <!-- Student Info -->
+                <div class="flex items-center space-x-4">
+                    <div class="bg-blue-100 p-3 rounded-full">
+                        <i class="fas fa-user-graduate text-blue-600 text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">{{ student.fullname }}</h1>
+                        <p class="text-gray-600">
+                            <i class="fas fa-id-card text-blue-500"></i>
+                            ID: {{ student.id_student }} | 
+                            <i class="fas fa-users text-green-500"></i>
+                            {{ student.id_guruh.name }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Timer and Progress -->
+                <div class="text-center">
+                    <div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-2">
+                        <div class="flex items-center justify-center space-x-2">
+                            <i class="fas fa-clock text-red-500 text-xl"></i>
+                            <span id="timer" class="text-3xl font-bold text-red-600">
+                                {{ seconds_left }}
+                            </span>
+                            <span class="text-lg text-red-600 font-semibold" id="time-unit">soniya</span>
+                        </div>
+                    </div>
+                    <div class="text-sm text-gray-600">
+                        <i class="fas fa-tasks text-blue-500"></i>
+                        Тест {{ raqam }}/{{ jami }}
+                    </div>
+                </div>
+
+                <!-- Stats  -->
+                <div class="bg-green-50 border border-green-200 rounded-xl p-4 text-center">
+                    <div class="text-green-600 font-bold text-xl" id="total-score">{{ total_score }}</div>
+                    <div class="text-sm text-green-700">📊 Бали умумӣ</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Test Container -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <!-- Test Content - Large Area (3/4) -->
+            <div class="lg:col-span-3">
+                <div class="bg-white rounded-2xl shadow-xl p-8">
+                    <!-- Question Header -->
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-gray-800">
+                            <i class="fas fa-question-circle text-blue-500"></i>
+                            Савол {{ raqam }}
+                        </h2>
+                        <div class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold">
+                            {{ test.namudi_test }}
+                        </div>
+                    </div>
+
+                    <!-- Question Text -->
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-6 mb-8">
+                        <p class="text-lg text-gray-800 leading-relaxed">{{ test.savol }}</p>
+                    </div>
+
+                    <!-- Answer Form -->
+                    <form id="test-form" method="post">
+                        {% csrf_token %}
+
+                        {% if test.namudi_test == "одӣ" %}
+                        <!-- Radio options -->
+                        <div class="space-y-4">
+                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl hover:border-blue-300 hover:bg-blue-50 transition-all cursor-pointer">
+                                <input type="radio" name="answer" value="a" class="mr-4 h-5 w-5 text-blue-600">
+                                <div>
+                                    <span class="font-semibold text-gray-700">A)</span>
+                                    <span class="ml-2 text-gray-800">{{ test.varianti_a }}</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl hover:border-blue-300 hover:bg-blue-50 transition-all cursor-pointer">
+                                <input type="radio" name="answer" value="b" class="mr-4 h-5 w-5 text-blue-600">
+                                <div>
+                                    <span class="font-semibold text-gray-700">B)</span>
+                                    <span class="ml-2 text-gray-800">{{ test.varianti_b }}</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl hover:border-blue-300 hover:bg-blue-50 transition-all cursor-pointer">
+                                <input type="radio" name="answer" value="c" class="mr-4 h-5 w-5 text-blue-600">
+                                <div>
+                                    <span class="font-semibold text-gray-700">C)</span>
+                                    <span class="ml-2 text-gray-800">{{ test.varianti_c }}</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl hover:border-blue-300 hover:bg-blue-50 transition-all cursor-pointer">
+                                <input type="radio" name="answer" value="d" class="mr-4 h-5 w-5 text-blue-600">
+                                <div>
+                                    <span class="font-semibold text-gray-700">D)</span>
+                                    <span class="ml-2 text-gray-800">{{ test.varianti_d }}</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        {% elif test.namudi_test == "бисёрҷавоба" %}
+                        <!-- Checkbox options -->
+                        <div class="space-y-4">
+                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl hover:border-green-300 hover:bg-green-50 transition-all cursor-pointer">
+                                <input type="checkbox" name="answer_a" class="mr-4 h-5 w-5 text-green-600 rounded">
+                                <div>
+                                    <span class="font-semibold text-gray-700">A)</span>
+                                    <span class="ml-2 text-gray-800">{{ test.varianti_a }}</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl hover:border-green-300 hover:bg-green-50 transition-all cursor-pointer">
+                                <input type="checkbox" name="answer_b" class="mr-4 h-5 w-5 text-green-600 rounded">
+                                <div>
+                                    <span class="font-semibold text-gray-700">B)</span>
+                                    <span class="ml-2 text-gray-800">{{ test.varianti_b }}</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl hover:border-green-300 hover:bg-green-50 transition-all cursor-pointer">
+                                <input type="checkbox" name="answer_c" class="mr-4 h-5 w-5 text-green-600 rounded">
+                                <div>
+                                    <span class="font-semibold text-gray-700">C)</span>
+                                    <span class="ml-2 text-gray-800">{{ test.varianti_c }}</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl hover:border-green-300 hover:bg-green-50 transition-all cursor-pointer">
+                                <input type="checkbox" name="answer_d" class="mr-4 h-5 w-5 text-green-600 rounded">
+                                <div>
+                                    <span class="font-semibold text-gray-700">D)</span>
+                                    <span class="ml-2 text-gray-800">{{ test.varianti_d }}</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        {% elif test.namudi_test == "муофиқоварӣ" %}
+                        <!-- Matching inputs -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-4">
+                                <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                                    <h3 class="font-bold text-blue-700 mb-3 text-center">Саволҳо</h3>
+                                    {% for i in "1234" %}
+                                    <div class="bg-white border border-gray-200 rounded-lg p-3 mb-3">
+                                        <label class="block mb-1">
+                                            <span class="font-bold text-blue-600">{{ i }}:</span>
+                                            <span class="ml-2 text-gray-700">{{ test.varianti_a|get_item:i }}</span>
+                                        </label>
+                                        <input type="text" 
+                                               name="match_{{ i|lower }}" 
+                                               placeholder="A, B, C, D"
+                                               class="w-full border border-gray-300 rounded px-3 py-2 text-center uppercase font-bold"
+                                               maxlength="1"
+                                               style="text-transform: uppercase;">
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div class="bg-green-50 border border-green-200 rounded-xl p-4">
+                                    <h3 class="font-bold text-green-700 mb-3 text-center">Ҷавобҳо</h3>
+                                    {% for letter in "ABCD" %}
+                                    <div class="bg-white border border-gray-200 rounded-lg p-3 mb-3">
+                                        <label class="block">
+                                            <span class="font-bold text-green-600">{{ letter }}:</span>
+                                            <span class="ml-2 text-gray-700">{{ test.varianti_b|get_item:letter }}</span>
+                                        </label>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Buttons -->
+                        <div class="flex justify-between items-center mt-8 pt-6 border-t border-gray-200">
+                            <button type="button" id="skip-btn" 
+                                    class="flex items-center px-6 py-3 bg-gray-500 text-white rounded-xl hover:bg-gray-600 transition-all font-semibold">
+                                <i class="fas fa-forward mr-2"></i>
+                                Ба пеш
+                            </button>
+                            
+                            <button type="submit" 
+                                    class="flex items-center px-8 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all font-semibold shadow-lg">
+                                <i class="fas fa-paper-plane mr-2"></i>
+                                Фиристодани ҷавоб
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sidebar - Stats and Info (1/4) -->
+            <div class="lg:col-span-1">
+                <!-- Exam Info -->
+                <div class="bg-white rounded-2xl shadow-xl p-6 mb-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-info-circle text-blue-500 mr-2"></i>
+                        Маълумоти имтихон
+                    </h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Фан:</span>
+                            <span class="font-semibold">{{ exam.id_fan.nom }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Адади тестҳо:</span>
+                            <span class="font-semibold">{{ jami }} то</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Омӯзгор:</span>
+                            <span class="font-semibold">{{ exam.omuzgor }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Stats -->
+                <div class="bg-white rounded-2xl shadow-xl p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-chart-bar text-green-500 mr-2"></i>
+                        Натиҷаҳо
+                    </h3>
+                    <div class="space-y-4">
+                        <!-- Progress Bar -->
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-600">Прогресс</span>
+                                <span class="font-semibold">{{ raqam }}/{{ jami }}</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-blue-600 h-2 rounded-full" 
+                                     style="width: {% widthratio raqam jami 100 %}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Stats Grid -->
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div class="bg-green-50 p-3 rounded-lg">
+                                <div class="text-2xl font-bold text-green-600" id="sidebar-correct">{{ correct_answers }}</div>
+                                <div class="text-xs text-green-700">Ҷавоби дуруст</div>
+                            </div>
+                            <div class="bg-red-50 p-3 rounded-lg">
+                                <div class="text-2xl font-bold text-red-600" id="sidebar-wrong">{{ wrong_answers }}</div>
+                                <div class="text-xs text-red-700">Ҷавоби нодуруст</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Convert seconds to minutes for timer
+    let totalSeconds = {{ seconds_left }};
+    
+    function updateTimer() {
+        if (totalSeconds <= 0) {
+            alert("Имтихон тамом шуд!");
+            window.location.href = "/";
+            return;
+        }
+        
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        
+        // Display in minutes when more than 60 seconds, otherwise show seconds
+        if (totalSeconds > 60) {
+            document.getElementById('timer').textContent = minutes;
+            document.getElementById('time-unit').textContent = 'daqiqa';
+        } else {
+            document.getElementById('timer').textContent = totalSeconds;
+            document.getElementById('time-unit').textContent = 'soniya';
+        }
+        
+        totalSeconds--;
+    }
+
+    // Update immediately and then every second
+    updateTimer();
+    setInterval(updateTimer, 1000);
+
+    // Skip button functionality
+    document.getElementById("skip-btn").addEventListener("click", function() {
+        // Add hidden input to indicate skip
+        const skipInput = document.createElement('input');
+        skipInput.type = 'hidden';
+        skipInput.name = 'skip';
+        skipInput.value = 'true';
+        document.getElementById('test-form').appendChild(skipInput);
+        
+        // Submit form
+        document.getElementById("test-form").submit();
+    });
+
+    // Update stats
+    function updateStats() {
+        document.getElementById('total-score').textContent = {{ total_score }};
+        document.getElementById('sidebar-correct').textContent = {{ correct_answers }};
+        document.getElementById('sidebar-wrong').textContent = {{ wrong_answers }};
+    }
+
+    // Initialize stats
+    updateStats();
+
+    // Enhance radio/checkbox interactions
+    document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(input => {
+        input.addEventListener('change', function() {
+            // Remove all selected styles
+            document.querySelectorAll('label').forEach(label => {
+                label.classList.remove('border-blue-400', 'bg-blue-100', 'border-green-400', 'bg-green-100');
+            });
+            
+            // Add style to selected options
+            if (this.type === 'radio' && this.checked) {
+                this.closest('label').classList.add('border-blue-400', 'bg-blue-100');
+            } else if (this.type === 'checkbox') {
+                // For checkboxes, style all checked ones
+                document.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
+                    cb.closest('label').classList.add('border-green-400', 'bg-green-100');
+                });
+            }
+        });
+    });
+
+    // Initialize styles for any pre-checked inputs (if any)
+    document.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked').forEach(input => {
+        if (input.type === 'radio') {
+            input.closest('label').classList.add('border-blue-400', 'bg-blue-100');
+        } else {
+            input.closest('label').classList.add('border-green-400', 'bg-green-100');
+        }
+    });
+
+    // Muofiqovari test uchun input formati
+    document.querySelectorAll('input[name^="match_"]').forEach(input => {
+        input.addEventListener('input', function() {
+            this.value = this.value.toUpperCase().replace(/[^ABCD]/g, '');
+        });
+    });
+</script>
+{% endblock %}
